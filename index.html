@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Oryx court booking</title>
+<meta name="description" content="Book a badminton court at Oryx Sports Valley, Kondotti, and see who is playing.">
+<meta name="theme-color" content="#0b4a3a">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--hall:light-dark(#0b4a3a,#08281f);--mat:light-dark(#15845f,#116a4c);--bg:light-dark(#fff,#101613);--ink:light-dark(#10241d,#e9f2ee);--soft:light-dark(#50645c,#a3b5ad);--line:light-dark(#d5dfda,#2b3a33);--shuttle:#ffe45c;--act:light-dark(#0b4a3a,#ffe45c);--onact:light-dark(#fff,#10241d);--bad:light-dark(#b3261e,#ff9b8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.1;margin:0}p{margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:8px;background:none}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--shuttle);outline-offset:2px}.panel :focus-visible,dialog :focus-visible{outline-color:light-dark(#15845f,#ffe45c)}
+.go{background:var(--act);color:var(--onact);font-weight:600;padding:8px 18px}.alt{border:1px solid var(--line);padding:8px 14px;font-weight:500}.no{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.gap{margin-top:28px}.err{color:var(--bad);font-weight:600}.err:empty{display:none}.down{background:#fff;color:#8c1d18;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-weight:600}.foot{font-size:14px}a{color:inherit}.busy{cursor:progress}.busy .go{opacity:.6}[hidden]{display:none!important}
+</style></head><body>
+<style>
+main{display:grid;min-height:100vh;grid-template-columns:minmax(0,1fr)}
+.hall{background:var(--hall);color:#fff;padding:20px max(16px,3vw) 28px}
+.hall h1{font-size:34px}.hall .note{color:#c8ddd4;font-size:14px;margin:4px 0 14px}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0003;border-radius:10px;padding:4px;margin-bottom:16px}
+.who button{font-weight:600;font-size:15px;padding:4px}.who [aria-pressed=true]{background:#fff;color:#0b4a3a}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:4px;margin:0 -4px 8px;scrollbar-width:none}
+.strip button{flex:none;padding:6px 12px;line-height:1.2;text-align:center;background:#ffffff14}
+.strip small{display:block;font-size:13px;color:#c8ddd4}.strip [aria-pressed=true]{background:var(--shuttle);color:#10241d}.strip [aria-pressed=true] small{color:#10241d}.strip :disabled{opacity:.4}
+.courts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,22px);max-width:640px;margin:14px auto 0}
+.court{padding:0;display:block;text-align:center;line-height:1.25}
+.court svg{display:block;width:100%;height:auto;margin-bottom:8px}.court b{display:block;font:700 19px "Barlow Semi Condensed",Barlow,sans-serif}.court span{font-size:14px;color:#d9e9e2}
+.court.join span{color:var(--shuttle);font-weight:600}.court.shut svg{opacity:.55}
+.court text{font:600 9px Barlow,sans-serif;text-anchor:middle}
+.names{max-width:640px;margin:22px auto 0}.names h2{font-size:20px;margin-bottom:6px}.names p{display:grid;grid-template-columns:72px minmax(0,1fr);border-top:1px solid #ffffff2e;padding:8px 0}.names b{font-weight:600}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.hall,.panel{padding:32px 36px}}
+</style>
+<main><section class="hall">
+<h1>Oryx court booking</h1>
+<p class="note">₹70 per player for an hour. Pay at the court.</p>
+<p class="down" id="down" role="status" hidden>No connection. What you see may be out of date.</p>
+<div class="strip" id="days" role="group" aria-label="Day"></div>
+<div class="strip" id="hours" role="group" aria-label="Hour"></div>
+<div class="courts" id="courts"></div>
+<div class="names" id="names"></div>
+</section>
+<style>
+.panel{padding:24px max(16px,3vw) 90px}.panel h2{font-size:26px;margin-bottom:4px}.panel>p{color:var(--soft)}
+.item{border-top:1px solid var(--line);padding:16px 0}.item:first-of-type{margin-top:16px}.item h3{font-size:19px}.item p{color:var(--soft);margin:2px 0 10px}
+.req{background:light-dark(#fff6bf,#38351a);border-radius:10px;padding:12px 14px;margin-bottom:10px}.req p{color:var(--ink);margin:0 0 8px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.sum b{display:block;font:700 30px/1.1 "Barlow Semi Condensed",Barlow,sans-serif}.sum span{font-size:14px;color:var(--soft)}
+.end{margin-top:20px}
+.now{background:light-dark(#e4f3ec,#173328);border-radius:12px;padding:14px 16px 8px;margin-bottom:26px}.now h2{font-size:22px}.now p{display:grid;grid-template-columns:72px minmax(0,1fr);padding:6px 0}.now b{font-weight:600}
+dialog{border:0;border-radius:16px;padding:22px;width:min(420px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+dialog h2{font-size:26px}dialog>p,dialog form>p{color:var(--soft);margin:4px 0 14px}
+label{display:block;font-weight:600}label input:is([type=text],[type=tel],[type=email],[type=password]){display:block;width:100%;height:46px;margin:4px 0 16px;border:1px solid var(--soft);border-radius:8px;background:none;padding:0 12px;font-weight:400}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;padding:0;margin-bottom:4px}
+.n{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.n label{position:relative;text-align:center}.n input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.n span{display:block;line-height:44px;border:1px solid var(--line);border-radius:8px}.n input:checked+span{background:var(--act);color:var(--onact)}.n input:focus-visible+span{outline:3px solid #15845f;outline-offset:2px}
+.tick{display:flex;gap:10px;font-weight:400;margin-bottom:16px;min-height:44px;align-items:center}.tick input{width:22px;height:22px;flex:none;accent-color:#15845f}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;margin-bottom:14px}.tot{gap:12px}.tot b{flex:none;font:700 32px "Barlow Semi Condensed",Barlow,sans-serif}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:#10241d;color:#fff;border:1px solid #ffffff33;border-radius:10px;padding:12px 18px;display:flex;gap:8px;align-items:center}#toast[hidden]{display:none}#toast button{color:var(--shuttle);font-weight:600;padding:0 12px}
+</style>
+<section class="panel" id="panel"></section></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const URL_='https://tddatnkarwmoiwxsqiue.supabase.co',KEY='sb_publishable_P7W6ejop_WnubDE0RcKTHQ_3ftjusY_';
+const RATE=70,OPEN=6,CLOSE=23,CAP=4,H=3600e3,IST=5.5*H;
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mem={},store={get(k){try{return localStorage.getItem(k)??mem[k]??null}catch{return mem[k]??null}},set(k,v){mem[k]=v;try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+let token=store.get('oryx-token');
+if(!token){token=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,'0')).join('');store.set('oryx-token',token)}
+let ses=JSON.parse(store.get('oryx-desk')||'null'),B=[],me=null,staff=false,skew=0,loaded=false,down=false,busy=false,tt,seq=0;
+const ui={d:null,h:19,c:0,f:null};
+
+// Every time shown is Kerala time, whatever the phone is set to.
+const now=()=>Date.now()+skew,ist=()=>new Date(now()+IST),ds=x=>x.toISOString().slice(0,10);
+const day=i=>ds(new Date(now()+IST+i*24*H)),at=(d,h)=>Date.parse(d+'T00:00:00Z')+h*H-IST;
+const fmt=(d,o)=>new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',{...o,timeZone:'UTC'});
+const hr=h=>(h%12||12)+(h%24<12?' am':' pm'),span=h=>hr(h)+' to '+hr(h+1);
+const dn=d=>d===day(0)?'Today':d===day(1)?'Tomorrow':fmt(d,{weekday:'short',day:'numeric',month:'short'});
+const rs=n=>'₹'+n.toLocaleString('en-IN'),pl=n=>n+(n===1?' player':' players');
+
+async function auth(kind,body){
+  const r=await fetch(`${URL_}/auth/v1/token?grant_type=${kind}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=Error(r.status===400?'That email or password is not right.':'Could not sign in. Please try again.');e.status=r.status;throw e}
+  ses={a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000};store.set('oryx-desk',JSON.stringify(ses));
+}
+async function rpc(fn,args={}){
+  if(ses&&Date.now()>ses.x)try{await auth('refresh_token',{refresh_token:ses.r})}catch(e){if(e.status)signOut()}
+  const h={apikey:KEY,'Content-Type':'application/json'};if(ses)h.Authorization='Bearer '+ses.a;
+  let r;try{r=await fetch(`${URL_}/rest/v1/rpc/oryx_${fn}`,{method:'POST',headers:h,body:JSON.stringify(args)})}catch{throw Error('No connection. Please check your internet and try again.')}
+  const t=await r.text(),j=t?JSON.parse(t):null;
+  if(!r.ok)throw Error(j?.code==='P0001'?j.message:'Something went wrong. Please try again.');
+  return j;
+}
+const signOut=()=>{ses=null;staff=false;store.set('oryx-desk',null)};
+async function load(){
+  const q=++seq;
+  try{const s=await rpc('state',{p_token:token});if(q!==seq)return;B=s.bookings;me=s.me;staff=s.staff;skew=Date.parse(s.now)-Date.now();loaded=true;down=false;
+    if(!ui.d||ui.d<day(0)){const h=ist().getUTCHours();ui.d=day(h<CLOSE-1?0:1);ui.h=h<CLOSE-1?Math.max(OPEN,h+1):OPEN;render();centre()}
+  }catch(e){if(q!==seq)return;down=true}
+  render();
+}
+async function act(msg,...calls){
+  if(busy)return;busy=true;document.body.classList.add('busy');let err;
+  try{for(const[f,a]of calls)await rpc(f,a)}catch(e){err=e.message}
+  busy=false;document.body.classList.remove('busy');
+  if(err){const x=$('err');if(x&&$('dlg').open)x.textContent=err;else say(err)}else{closeD();say(msg)}
+  await load();
+}
+function say(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
+const closeD=()=>{if($('dlg').open)$('dlg').close()};
+
+const heads=b=>b.n+b.joined.length,left=b=>CAP-heads(b);
+const find=(d,h,c)=>B.find(b=>!b.cancelled&&b.d===d&&b.h===h&&b.c===c),get=i=>B.find(b=>b.id===i);
+const started=(d,h)=>now()>=at(d,h),over=(d,h)=>now()>=at(d,h+1);
+const desk=()=>location.hash==='#desk';
+const blocked=(d,h)=>desk()&&staff?over(d,h):started(d,h);
+const shut=b=>now()>=at(b.d,b.h)-H,canJoin=b=>b.open&&left(b)>0&&!shut(b);
+const waits=b=>shut(b)?[]:b.reqs||[];
+const all=b=>[b.name,...b.others,...b.joined];
+const who=b=>{if(!b)return'Free';const a=all(b),m=heads(b)-a.length;return a.map(esc).join(', ')+(m>0?` and ${m} more`:'')};
+const list=(d,h)=>[1,2,3].map(c=>`<p><b>Court ${c}</b><span>${who(find(d,h,c))}</span></p>`).join('');
+const when=b=>`${dn(b.d)}, ${span(b.h)}`;
+const spots=[[17,24],[41,42],[41,80],[17,98]];
+function courtSvg(b){
+  const names=b?[b.name,...Array.from({length:b.n-1},(_,i)=>b.others[i]||''),...b.joined]:[];
+  const dots=spots.map(([x,y],i)=>{
+    if(b&&i<names.length)return`<circle cx="${x+1}" cy="${y+2}" r="8" fill="#0004"/><circle cx="${x}" cy="${y}" r="8" fill="#fff"/><text x="${x}" y="${y+3.2}" fill="#0b4a3a">${esc([...names[i]][0]||'')}</text>`;
+    if(b&&!canJoin(b))return'';
+    return`<circle cx="${x}" cy="${y}" r="7.5" fill="none" stroke="${b?'#ffe45c':'#ffffff99'}" stroke-dasharray="3 2.4"/>`+(b?`<path d="M${x-3} ${y}h6M${x} ${y-3}v6" stroke="#ffe45c" stroke-width="1.4"/>`:'')}).join('');
+  return`<svg viewBox="0 0 58 122" aria-hidden="true"><rect width="58" height="122" rx="3" fill="var(--mat)"/><g fill="none" stroke="#fff" stroke-width=".9"><path d="M4 4h50v114H4zM8 4v114M50 4v114M4 9h50M4 113h50M4 43h50M4 79h50M29 4v39M29 79v39"/></g><path d="M1 61h56" stroke="#fff" stroke-width="2.4"/><path d="M1 63.4h56" stroke="#0004" stroke-width="2"/>${dots}</svg>`}
+
+function render(){
+  $('down').hidden=!down;
+  if(!loaded){$('panel').innerHTML=down?'<h2>Could not load the bookings</h2><p>Check your internet. This page keeps trying by itself.</p>':'<p>Loading bookings…</p>';return}
+  const f=document.activeElement?.id,D=desk();
+  $('days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=day(i);return`<button id="d-${i}" data-a="day" data-v="${d}" aria-pressed="${ui.d===d}">${i?fmt(d,{weekday:'short'}):'Today'}<small>${fmt(d,{day:'numeric',month:'short'})}</small></button>`}).join('');
+  $('hours').innerHTML=Array.from({length:CLOSE-OPEN},(_,i)=>i+OPEN).map(h=>{const n=[1,2,3].filter(c=>!find(ui.d,h,c)).length;return`<button id="h-${h}" data-a="hour" data-v="${h}" aria-pressed="${ui.h===h}">${hr(h)}<small>${over(ui.d,h)?'Over':started(ui.d,h)?'Now':n?n+' free':'Booked'}</small></button>`}).join('');
+  $('courts').innerHTML=[1,2,3].map(c=>{const b=find(ui.d,ui.h,c),no=blocked(ui.d,ui.h),j=b&&canJoin(b);
+    const s=!b?(no?(over(ui.d,ui.h)?'Over':'Started'):'Free'):b.mine?'Your booking':b.my==='yes'?'You are in':b.my==='wait'&&!shut(b)?'You asked':left(b)<1?'Full':j?left(b)+(left(b)>1?' spots':' spot')+' to join':b.open?'Joining closed':'Private group';
+    return`<button class="court ${j?'join':''} ${(no||b&&!j&&!b.mine)?'shut':''}" id="c-${c}" data-a="court" data-v="${c}" ${no&&!b?'disabled':''}>${courtSvg(b)}<b>Court ${c}</b><span>${s}</span></button>`}).join('');
+  $('names').innerHTML=`<h2>Who's playing, ${dn(ui.d).replace(/^To/,'to')}, ${hr(ui.h)}</h2>`+list(ui.d,ui.h);
+  const editing=$('login')&&D&&!staff;
+  if(!editing)$('panel').innerHTML=D?(staff?deskView():loginView()):mine();
+  if(f&&$(f)&&!$('dlg').open)$(f).focus({preventScroll:true});
+}
+const nowBox=()=>{const h=ist().getUTCHours(),o=h>=OPEN&&h<CLOSE;return`<div class="now"><h2>Playing now${o?', '+span(h):''}</h2>${o?list(day(0),h):`<p style="display:block">Closed. Courts open at ${hr(OPEN)}.</p>`}</div>`};
+const reqs=b=>waits(b).map(r=>`<div class="req"><p><b>${esc(r.name)}</b> is asking to join. If you don't answer by ${hr(b.h-1)}, the request expires.</p><div class="row"><button class="go" id="y-${r.id}" data-a="yes" data-r="${r.id}">Accept</button><button class="alt" id="n-${r.id}" data-a="nope" data-r="${r.id}">Decline</button></div></div>`).join('');
+function mine(){
+  const M=B.filter(b=>b.mine&&!b.cancelled&&!over(b.d,b.h)),R=B.filter(b=>b.my&&!over(b.d,b.h));
+  const T=b=>b.cancelled?'The group cancelled this game':b.my==='wait'?(shut(b)?'Expired with no answer':'Waiting for an answer'):{yes:'You are in',no:'Declined',full:'The court filled up'}[b.my];
+  const J=B.filter(b=>b.d===ui.d&&!b.mine&&!b.my&&!b.cancelled&&canJoin(b));
+  let o=nowBox()+'<h2>Your bookings</h2>'+(M.length?M.map(b=>`<div class="item"><h3>Court ${b.c}, ${when(b)}</h3><p>${who(b)}. ${rs(heads(b)*RATE)} to pay at the court${b.paid?', paid':''}.</p>${reqs(b)}${started(b.d,b.h)?'':`<div class="row">${left(b)>0?`<button class="alt" id="t-${b.id}" data-a="toggle" data-v="${b.id}">${b.open?'Stop taking requests':'Let solo players ask'}</button>`:''}<button class="alt no" id="x-${b.id}" data-a="cancel" data-v="${b.id}">Cancel booking</button></div>`}</div>`).join(''):'<p>None yet. Tap a free court to book it.</p>');
+  if(R.length)o+='<h2 class="gap">Your join requests</h2>'+R.map(b=>`<div class="item"><h3>${T(b)}</h3><p>${esc(b.name)}'s group, Court ${b.c}. ${when(b)}.</p>${!b.cancelled&&!started(b.d,b.h)&&(b.my==='yes'||b.my==='wait'&&!shut(b))?`<button class="alt no" id="l-${b.id}" data-a="leave" data-v="${b.id}">${b.my==='yes'?'Leave this game':'Withdraw request'}</button>`:''}</div>`).join('');
+  o+=`<h2 class="gap">Playing solo? Groups with space, ${dn(ui.d).replace(/^To/,'to')}</h2>`+(J.length?J.map(b=>`<div class="item"><h3>${span(b.h)}, Court ${b.c}</h3><p>${who(b)}. Room for ${left(b)} more.</p><button class="go" id="j-${b.id}" data-a="open" data-v="${b.id}">Ask to join</button></div>`).join(''):'<p>No groups are looking for players on this day.</p>');
+  return o+'<p class="gap foot">Your bookings are linked to this phone and browser. If you lose them, call the front desk. <a href="#desk">Front desk sign-in</a></p>';
+}
+const loginView=()=>`<h2>Front desk</h2><p>For Oryx staff only.</p><form id="login" class="gap"><label for="em">Email<input type="email" id="em" required autocomplete="username"></label><label for="pw">Password<input type="password" id="pw" required autocomplete="current-password"></label><p class="err" id="lerr" role="alert"></p><div class="row"><button class="go">Sign in</button><a href="#">Back to booking</a></div></form>`;
+function deskView(){
+  const L=B.filter(b=>b.d===ui.d&&!b.cancelled),sum=a=>a.reduce((t,b)=>t+heads(b)*RATE,0);
+  return nowBox()+`<h2>Bookings, ${dn(ui.d)}</h2><p>For a phone call or walk-in, tap a free court.</p><div class="sum"><div><b>${L.length}</b><span>of ${(CLOSE-OPEN)*3} slots booked</span></div><div><b>${rs(sum(L))}</b><span>due for the day</span></div><div><b>${rs(sum(L.filter(b=>b.paid)))}</b><span>marked paid</span></div></div>`+
+  L.map(b=>`<div class="item"><h3>${span(b.h)}, Court ${b.c}</h3><p>${who(b)}. ${pl(heads(b))}, ${rs(heads(b)*RATE)}${b.paid?', paid':''}${b.phone?`<br>Phone <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>`:''}</p><div class="row"><button class="${b.paid?'alt':'go'}" id="p-${b.id}" data-a="paid" data-v="${b.id}">${b.paid?'Mark as unpaid':'Mark as paid'}</button><button class="alt no" id="x-${b.id}" data-a="cancel" data-v="${b.id}">Cancel</button></div></div>`).join('')+
+  '<div class="row gap"><button class="alt" id="out" data-a="out">Sign out</button><a href="#">Player view</a></div>';
+}
+const nameF=(n,p,req)=>`<label for="bn">Name<input type="text" id="bn" maxlength="30" required autocomplete="name" value="${esc(n)}"></label><label for="bp">Phone number${req?'':' (optional)'}<input type="tel" id="bp" inputmode="numeric" maxlength="16" ${req?'required':''} autocomplete="tel-national" value="${esc(p)}"></label>`;
+const err='<p class="err" id="err" role="alert"></p>',close='<button type="button" class="alt" data-a="close">Close</button>';
+function openD(c){
+  const b=find(ui.d,ui.h,c),D=$('dlg'),S=desk()&&staff;ui.c=c;ui.f={d:ui.d,h:ui.h,c,n:4,id:b?.id};
+  const head=`<h2 id="dt">Court ${c}</h2><p>${dn(ui.d)}, ${span(ui.h)}</p>`;
+  if(!b){
+    D.innerHTML=`<form id="book">${head}${nameF(S?'':me?.name,S?'':me?.phone,!S)}
+    <fieldset><legend>How many are playing?</legend><div class="n">${[1,2,3,4].map(n=>`<label><input type="radio" name="n" id="n${n}" value="${n}" ${n===4?'checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>
+    <label for="oth" id="othl">Who else is playing? (optional)<input type="text" id="oth" maxlength="100" autocomplete="off" placeholder="Names, with commas between"></label>
+    <p>Everyone who opens the app can see names. Only the front desk sees phone numbers.</p>
+    ${S?'':'<label class="tick" for="bo" id="bol"><input type="checkbox" id="bo"><span>Let solo players ask to join. You decide who gets in.</span></label>'}
+    <div class="tot"><span id="calc"></span><b id="tot"></b></div>${err}<div class="row"><button class="go">Book Court ${c}</button>${close}</div></form>`;total();
+  }else if(b.mine||S)D.innerHTML=head+`<p>${who(b)}. ${rs(heads(b)*RATE)} to pay at the court${b.paid?', paid':''}.</p>${b.mine?reqs(b):''}${err}<div class="row">${S?`<button class="go" data-a="paid" data-v="${b.id}">${b.paid?'Mark as unpaid':'Mark as paid'}</button>`:''}${S||!started(b.d,b.h)?`<button class="alt no" data-a="cancel" data-v="${b.id}">Cancel booking</button>`:''}${close}</div>`;
+  else if(!b.my&&canJoin(b)&&!desk())D.innerHTML=`<form id="join">${head}<p>Playing: ${who(b)}. There is room for ${left(b)} more. ${esc(b.name)} will accept or decline.</p>${nameF(me?.name,me?.phone,true)}<p>Everyone can see your name if you are accepted. Only the front desk can see the phone numbers of people who book.</p><div class="tot"><span>Your share, paid at the court</span><b>${rs(RATE)}</b></div>${err}<div class="row"><button class="go">Ask to join</button>${close}</div></form>`;
+  else D.innerHTML=head+`<p>Playing: ${who(b)}.</p><p>${b.my==='yes'?'You are in this game.':b.my==='wait'&&!shut(b)?`You asked to join. ${esc(b.name)} has until ${hr(b.h-1)} to answer.`:b.my==='no'?'This group said no this time.':left(b)<1?'This court is full.':b.open?'Requests close one hour before the game.':'This group is not taking other players.'}</p>${close}`;
+  if(!D.open)D.showModal();
+}
+function askCancel(b){const D=$('dlg');D.innerHTML=`<h2 id="dt">Cancel this booking?</h2><p>Court ${b.c}, ${when(b)}. ${who(b)}.</p><p>The court becomes free for others, and this can't be undone.</p>${err}<div class="row"><button class="go" data-a="cancelyes" data-v="${b.id}">Yes, cancel it</button><button class="alt" data-a="close">Keep it</button></div>`;if(!D.open)D.showModal()}
+function total(){const n=ui.f.n;$('calc').textContent=`${pl(n)} at ${rs(RATE)} each, paid at the court`;$('tot').textContent=rs(n*RATE);if($('bol'))$('bol').style.display=n===CAP?'none':'';$('othl').style.display=n===1?'none':''}
+const phone=v=>v.replace(/\D/g,'').replace(/^(?:0|91)(?=\d{10}$)/,'');
+$('dlg').addEventListener('input',e=>{if(e.target.name==='n'){ui.f.n=+e.target.value;total()}});
+$('dlg').addEventListener('submit',e=>{e.preventDefault();const f=ui.f,name=$('bn').value.trim(),p=phone($('bp').value),S=desk()&&staff;
+  if(!name)return $('err').textContent='Please enter a name.';
+  if((!S||p)&&!/^\d{10}$/.test(p))return $('err').textContent='Please enter a 10-digit phone number.';
+  const prof=['profile',{p_token:token,p_name:name,p_phone:p}];
+  if(e.target.id==='join')return act('Request sent. Check back here for the answer.',prof,['join',{p_token:token,p_booking:f.id}]);
+  const slot={p_day:f.d,p_hour:f.h,p_court:f.c,p_size:f.n,p_others:$('oth').value.split(',').map(x=>x.trim()).filter(Boolean)},ok=`Court ${f.c} is booked for ${dn(f.d).replace(/^To/,'to')}, ${hr(f.h)}.`;
+  if(S)act(ok,['desk_book',{p_name:name,p_phone:p,...slot}]);else act(ok,prof,['book',{p_token:token,...slot,p_open:$('bo').checked}])});
+document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();const x=$('lerr');x.textContent='Signing in…';
+  try{await auth('password',{email:$('em').value.trim(),password:$('pw').value})}catch(q){x.textContent=q.status?q.message:'No connection. Please try again.';return}
+  await load();if(staff){$('panel').innerHTML='';render()}else{signOut();$('lerr').textContent=down?'No connection. Please try again.':'This account is not set up for the front desk.'}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const v=t.dataset.v,b=get(v),r=t.dataset.r;
+  ({day(){ui.d=v;render()},hour(){ui.h=+v;render()},court(){openD(+v)},close:closeD,open(){if(b){ui.d=b.d;ui.h=b.h;render();openD(b.c)}},
+    yes(){act('Accepted. They are in.',['answer',{p_token:token,p_request:r,p_yes:true}])},nope(){act('Request declined.',['answer',{p_token:token,p_request:r,p_yes:false}])},
+    leave(){act('Done. Your spot is released.',['leave',{p_token:token,p_booking:v}])},toggle(){if(b)act(b.open?'Solo players can no longer ask.':'Solo players can now ask to join.',['open',{p_token:token,p_booking:v,p_open:!b.open}])},
+    paid(){if(b)act(b.paid?'Marked as unpaid.':'Marked as paid.',['paid',{p_booking:v,p_paid:!b.paid}])},cancel(){if(b)askCancel(b)},cancelyes(){act('Booking cancelled.',['cancel',{p_token:token,p_booking:v}])},
+    out(){signOut();load()}})[t.dataset.a]?.()});
+addEventListener('hashchange',()=>{closeD();$('panel').innerHTML='';render();scrollTo(0,0)});
+const centre=()=>{const h=$('h-'+ui.h),s=$('hours');if(h)s.scrollLeft=h.offsetLeft-s.offsetLeft-s.clientWidth/2+h.offsetWidth/2};
+setInterval(()=>{if(!document.hidden&&!busy)load()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+render();load();
+}
+</script></body></html>
